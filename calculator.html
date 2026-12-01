@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор двух чисел</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            color: #a0aec0;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.25);
+            color: #fff;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="number"]:focus {
+            border-color: #3a7bd5;
+            box-shadow: 0 0 0 3px rgba(58, 123, 213, 0.25);
+        }
+
+        /* Убираем стрелки у number input */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 210, 255, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            font-size: 1.05rem;
+        }
+
+        .result-item .operation {
+            color: #a0aec0;
+        }
+
+        .result-item .value {
+            font-weight: 600;
+            color: #00d2ff;
+            font-family: 'Courier New', monospace;
+        }
+
+        .error {
+            color: #ff6b6b;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        .hint {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Калькулятор</h1>
+
+        <form id="calcForm">
+            <div class="form-group">
+                <label for="num1">Первое число</label>
+                <input type="number" id="num1" step="any" placeholder="Введите число" required>
+            </div>
+
+            <div class="form-group">
+                <label for="num2">Второе число</label>
+                <input type="number" id="num2" step="any" placeholder="Введите число" required>
+            </div>
+
+            <button type="submit">Отправить</button>
+        </form>
+
+        <div class="error" id="errorMsg"></div>
+
+        <div class="results" id="results">
+            <div class="result-item">
+                <span class="operation">Сложение (+)</span>
+                <span class="value" id="addResult">—</span>
+            </div>
+            <div class="result-item">
+                <span class="operation">Вычитание (−)</span>
+                <span class="value" id="subResult">—</span>
+            </div>
+            <div class="result-item">
+                <span class="operation">Умножение (×)</span>
+                <span class="value" id="mulResult">—</span>
+            </div>
+            <div class="result-item">
+                <span class="operation">Деление (÷)</span>
+                <span class="value" id="divResult">—</span>
+            </div>
+            <p class="hint">Введите новые числа и нажмите «Отправить»</p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('calcForm');
+        const resultsBlock = document.getElementById('results');
+        const errorMsg = document.getElementById('errorMsg');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const num1 = parseFloat(document.getElementById('num1').value);
+            const num2 = parseFloat(document.getElementById('num2').value);
+
+            // Сброс ошибки
+            errorMsg.style.display = 'none';
+            errorMsg.textContent = '';
+
+            if (isNaN(num1) || isNaN(num2)) {
+                errorMsg.textContent = 'Пожалуйста, введите корректные числа';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            // Вычисления
+            const sum = num1 + num2;
+            const diff = num1 - num2;
+            const prod = num1 * num2;
+            let quot;
+
+            if (num2 === 0) {
+                quot = 'Деление на ноль!';
+            } else {
+                quot = num1 / num2;
+            }
+
+            // Вывод результатов
+            document.getElementById('addResult').textContent = formatNumber(sum);
+            document.getElementById('subResult').textContent = formatNumber(diff);
+            document.getElementById('mulResult').textContent = formatNumber(prod);
+            document.getElementById('divResult').textContent = typeof quot === 'number' ? formatNumber(quot) : quot;
+
+            resultsBlock.classList.add('show');
+
+            // Очищаем поля и ставим фокус на первое — готовы к новым числам
+            form.reset();
+            document.getElementById('num1').focus();
+        });
+
+        function formatNumber(n) {
+            // Красиво форматируем: убираем лишние нули после запятой
+            if (Number.isInteger(n)) {
+                return n.toString();
+            }
+            return parseFloat(n.toFixed(10)).toString();
+        }
+    </script>
+</body>
+</html>
