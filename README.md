@@ -1,1 +1,1 @@
-# сalculator
+# calculator
